@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Name — Portfolio</title>
+<style>
+  :root {
+    --bg: #14181f;
+    --bg-raised: #1b212b;
+    --bg-input: #10141b;
+    --border: #2a323f;
+    --text: #eef0f2;
+    --text-dim: #9aa4b2;
+    --text-faint: #5f6b7a;
+    --accent: #d9a441;
+    --accent-dim: #8a6b2e;
+    --accent-soft: rgba(217, 164, 65, 0.12);
+    --danger: #d16b64;
+    --mono: 'JetBrains Mono', 'Courier New', monospace;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+  }
+
+  ::selection { background: var(--accent-soft); color: var(--accent); }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* ---------- status bar (signature element) ---------- */
+  .statusbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 20px;
+    background: var(--bg-raised);
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--text-dim);
+  }
+
+  .statusbar-left, .statusbar-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .statusbar-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    flex-shrink: 0;
+  }
+
+  .statusbar a { color: var(--text-dim); }
+  .statusbar a:hover { color: var(--accent); text-decoration: none; }
+  .statusbar-clock { color: var(--text-faint); }
+
+  .statusbar-nav {
+    display: flex;
+    gap: 16px;
+  }
+
+  @media (max-width: 640px) {
+    .statusbar-nav { display: none; }
+  }
+
+  /* ---------- layout shell ---------- */
+  .wrap {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  section {
+    padding: 72px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  section:last-of-type { border-bottom: none; }
+
+  .path-label {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .path-label::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  h1, h2, h3 { font-family: var(--sans); font-weight: 700; margin: 0; }
+
+  .section-title {
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    margin-bottom: 28px;
+    color: var(--text);
+  }
+
+  /* ---------- hero ---------- */
+  .hero {
+    padding: 100px 0 72px;
+  }
+
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-faint);
+    margin-bottom: 18px;
+  }
+
+  .hero-eyebrow .accent { color: var(--accent); }
+
+  .hero h1 {
+    font-size: clamp(34px, 6vw, 52px);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: 18px;
+  }
+
+  .hero-name-edit {
+    color: var(--text-faint);
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 400;
+    display: block;
+    margin-top: 8px;
+  }
+
+  .hero p.tagline {
+    font-size: 17px;
+    color: var(--text-dim);
+    max-width: 520px;
+    margin-bottom: 32px;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    padding: 11px 20px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-raised);
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn:hover { border-color: var(--accent-dim); text-decoration: none; }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #1a1508;
+    font-weight: 600;
+  }
+
+  .btn-primary:hover { background: #e8b654; border-color: #e8b654; }
+
+  /* ---------- about ---------- */
+  .about-body p { color: var(--text-dim); margin-bottom: 16px; max-width: 620px; }
+  .about-body strong { color: var(--text); font-weight: 600; }
+
+  .facts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 32px;
+  }
+
+  .fact {
+    background: var(--bg-raised);
+    padding: 18px 20px;
+  }
+
+  .fact-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+
+  .fact-value { font-size: 15px; color: var(--text); }
+
+  /* ---------- projects ---------- */
+  .project-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .project-card {
+    background: var(--bg-raised);
+    padding: 26px 28px;
+    transition: background 0.15s ease;
+  }
+
+  .project-card:hover { background: #1f2631; }
+
+  .project-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+
+  .project-name { font-size: 17px; font-weight: 600; color: var(--text); }
+
+  .project-year {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-faint);
+  }
+
+  .project-desc { color: var(--text-dim); font-size: 14.5px; margin-bottom: 14px; }
+
+  .tag-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 9px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 4px;
+  }
+
+  .project-link {
+    display: inline-block;
+    margin-top: 14px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+  }
+
+  /* ---------- resume ---------- */
+  .resume-download {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 22px;
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+  }
+
+  .resume-download-text { font-size: 14px; color: var(--text-dim); }
+  .resume-download-text strong { color: var(--text); }
+
+  .resume-block { margin-bottom: 30px; }
+  .resume-block:last-child { margin-bottom: 0; }
+
+  .resume-block-title {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 16px;
+  }
+
+  .resume-item { margin-bottom: 18px; padding-left: 16px; border-left: 2px solid var(--border); }
+  .resume-item:last-child { margin-bottom: 0; }
+
+  .resume-item-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+
+  .resume-item-title { font-weight: 600; font-size: 15px; color: var(--text); }
+  .resume-item-when { font-family: var(--mono); font-size: 12px; color: var(--text-faint); }
+  .resume-item-sub { font-size: 13.5px; color: var(--text-dim); margin-bottom: 6px; }
+  .resume-item-desc { font-size: 14px; color: var(--text-dim); }
+
+  .skill-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .skill-pill {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    padding: 6px 12px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text-dim);
+  }
+
+  /* ---------- assignments ---------- */
+  .assignments-intro {
+    color: var(--text-dim);
+    font-size: 14px;
+    margin-bottom: 24px;
+    max-width: 560px;
+  }
+
+  .assignment-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .assignment-input, .assignment-date {
+    font-family: var(--sans);
+    font-size: 14px;
+    padding: 11px 14px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+  }
+
+  .assignment-input { flex: 1; min-width: 180px; }
+  .assignment-date { color-scheme: dark; }
+
+  .assignment-input:focus, .assignment-date:focus { border-color: var(--accent-dim); }
+  .assignment-input::placeholder { color: var(--text-faint); }
+
+  .assignment-filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+  }
+
+  .filter-btn {
+    padding: 6px 13px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--text-dim);
+    cursor: pointer;
+  }
+
+  .filter-btn.active { background: var(--accent-soft); border-color: var(--accent-dim); color: var(--accent); }
+
+  .assignment-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .assignment-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .assignment-item.done { opacity: 0.5; }
+  .assignment-item.done .assignment-text { text-decoration: line-through; }
+
+  .assignment-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    border: 1.5px solid var(--text-faint);
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--bg);
+    font-size: 12px;
+  }
+
+  .assignment-item.done .assignment-check { background: var(--accent); border-color: var(--accent); }
+
+  .assignment-body { flex: 1; min-width: 0; }
+  .assignment-text { font-size: 14.5px; color: var(--text); word-break: break-word; }
+
+  .assignment-due {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-faint);
+    margin-top: 2px;
+  }
+
+  .assignment-due.overdue { color: var(--danger); }
+
+  .assignment-delete {
+    background: transparent;
+    border: none;
+    color: var(--text-faint);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px 8px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .assignment-delete:hover { color: var(--danger); }
+
+  .assignment-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-faint);
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+
+  .storage-note {
+    margin-top: 18px;
+    font-size: 12.5px;
+    color: var(--text-faint);
+    font-family: var(--mono);
+  }
+
+  /* ---------- contact ---------- */
+  .contact-list { display: flex; flex-direction: column; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; max-width: 420px; }
+
+  .contact-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: var(--bg-raised);
+  }
+
+  .contact-label { font-family: var(--mono); font-size: 12px; color: var(--text-faint); }
+  .contact-value { font-size: 14.5px; }
+
+  footer {
+    padding: 32px 0 48px;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-faint);
+  }
+
+  @media (max-width: 560px) {
+    section { padding: 52px 0; }
+    .hero { padding: 64px 0 52px; }
+    .resume-download { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<div class="statusbar">
+  <div class="statusbar-left">
+    <span class="statusbar-dot"></span>
+    <span>available for work</span>
+  </div>
+  <nav class="statusbar-nav">
+    <a href="#about">about</a>
+    <a href="#projects">projects</a>
+    <a href="#resume">resume</a>
+    <a href="#assignments">assignments</a>
+    <a href="#contact">contact</a>
+  </nav>
+  <div class="statusbar-right">
+    <span class="statusbar-clock" id="clock"></span>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-eyebrow"><span class="accent">~</span>/portfolio</div>
+    <h1>Hi, I'm Your Name<span class="hero-name-edit">← replace this with your real name (find "Your Name" in the code, there are 2 spots)</span></h1>
+    <p class="tagline">I build things and figure things out. This is where I keep track of what I'm working on, what I've made, and what's due.</p>
+    <div class="hero-actions">
+      <a href="#projects" class="btn btn-primary">View projects</a>
+      <a href="#contact" class="btn">Get in touch</a>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="path-label">~/about</div>
+    <h2 class="section-title">About me</h2>
+    <div class="about-body">
+      <p>Write 2–3 sentences here about who you are, what you're studying or working on, and what you're interested in. Keep it in your own voice — this is the first thing people read, so make it sound like <strong>you</strong>, not a résumé.</p>
+      <p>You can add a second paragraph about your background, what got you into this field, or what you're currently learning.</p>
+    </div>
+    <div class="facts-grid">
+      <div class="fact">
+        <div class="fact-label">Based in</div>
+        <div class="fact-value">City, Country</div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">Focus</div>
+        <div class="fact-value">Your field of study</div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">Status</div>
+        <div class="fact-value">Student / Job title</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="path-label">~/projects</div>
+    <h2 class="section-title">Projects</h2>
+    <div class="project-list">
+      <div class="project-card">
+        <div class="project-head">
+          <span class="project-name">Project One</span>
+          <span class="project-year">2026</span>
+        </div>
+        <p class="project-desc">One or two sentences describing what this project is, what problem it solves, and what your role was.</p>
+        <div class="tag-row">
+          <span class="tag">Tool 1</span>
+          <span class="tag">Tool 2</span>
+        </div>
+        <a href="#" class="project-link">View project →</a>
+      </div>
+      <div class="project-card">
+        <div class="project-head">
+          <span class="project-name">Project Two</span>
+          <span class="project-year">2025</span>
+        </div>
+        <p class="project-desc">Another short description. Focus on what you built and why it mattered, not just a list of features.</p>
+        <div class="tag-row">
+          <span class="tag">Tool 1</span>
+          <span class="tag">Tool 2</span>
+          <span class="tag">Tool 3</span>
+        </div>
+        <a href="#" class="project-link">View project →</a>
+      </div>
+      <div class="project-card">
+        <div class="project-head">
+          <span class="project-name">Project Three</span>
+          <span class="project-year">2025</span>
+        </div>
+        <p class="project-desc">Add as many of these project cards as you need by copying one block and editing the text.</p>
+        <div class="tag-row">
+          <span class="tag">Tool 1</span>
+        </div>
+        <a href="#" class="project-link">View project →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESUME -->
+  <section id="resume">
+    <div class="path-label">~/resume</div>
+    <h2 class="section-title">Resume</h2>
+
+    <div class="resume-download">
+      <span class="resume-download-text"><strong>Have a PDF resume?</strong> Link it here so visitors can download it directly.</span>
+      <a href="#" class="btn">Download PDF</a>
+    </div>
+
+    <div class="resume-block">
+      <div class="resume-block-title">Education</div>
+      <div class="resume-item">
+        <div class="resume-item-head">
+          <span class="resume-item-title">School / University Name</span>
+          <span class="resume-item-when">2023 — 2027</span>
+        </div>
+        <div class="resume-item-sub">Degree or program name</div>
+        <div class="resume-item-desc">Optional: relevant coursework, honors, or activities.</div>
+      </div>
+    </div>
+
+    <div class="resume-block">
+      <div class="resume-block-title">Experience</div>
+      <div class="resume-item">
+        <div class="resume-item-head">
+          <span class="resume-item-title">Job or role title</span>
+          <span class="resume-item-when">2025 — Present</span>
+        </div>
+        <div class="resume-item-sub">Company / organization name</div>
+        <div class="resume-item-desc">One or two sentences on what you did and what you accomplished.</div>
+      </div>
+      <div class="resume-item">
+        <div class="resume-item-head">
+          <span class="resume-item-title">Previous role</span>
+          <span class="resume-item-when">2024 — 2025</span>
+        </div>
+        <div class="resume-item-sub">Company / organization name</div>
+        <div class="resume-item-desc">What you did there, briefly.</div>
+      </div>
+    </div>
+
+    <div class="resume-block">
+      <div class="resume-block-title">Skills</div>
+      <div class="skill-pills">
+        <span class="skill-pill">Skill one</span>
+        <span class="skill-pill">Skill two</span>
+        <span class="skill-pill">Skill three</span>
+        <span class="skill-pill">Skill four</span>
+        <span class="skill-pill">Skill five</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ASSIGNMENTS -->
+  <section id="assignments">
+    <div class="path-label">~/assignments</div>
+    <h2 class="section-title">Assignments</h2>
+    <p class="assignments-intro">A simple tracker for things you need to get done. Everything you add is saved automatically in this browser — check the note below for how that works.</p>
+
+    <form class="assignment-form" id="assignmentForm">
+      <input type="text" class="assignment-input" id="assignmentText" placeholder="e.g. Finish math homework, chapter 4" required>
+      <input type="date" class="assignment-date" id="assignmentDate">
+      <button type="submit" class="btn btn-primary">Add</button>
+    </form>
+
+    <div class="assignment-filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="pending">Pending</button>
+      <button class="filter-btn" data-filter="done">Done</button>
+    </div>
+
+    <div class="assignment-list" id="assignmentList"></div>
+
+    <p class="storage-note">💾 Saved in this browser only (localStorage) — it won't sync to other devices or browsers, and clearing your browser data will erase it.</p>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="path-label">~/contact</div>
+    <h2 class="section-title">Get in touch</h2>
+    <div class="contact-list">
+      <div class="contact-row">
+        <span class="contact-label">EMAIL</span>
+        <span class="contact-value"><a href="mailto:you@example.com">you@example.com</a></span>
+      </div>
+      <div class="contact-row">
+        <span class="contact-label">GITHUB</span>
+        <span class="contact-value"><a href="#">github.com/yourusername</a></span>
+      </div>
+      <div class="contact-row">
+        <span class="contact-label">LINKEDIN</span>
+        <span class="contact-value"><a href="#">linkedin.com/in/yourusername</a></span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    built by you · updated <span id="lastUpdated"></span>
+  </footer>
+
+</div>
+
+<script>
+  // ---------- status bar clock ----------
+  function updateClock() {
+    const el = document.getElementById('clock');
+    const now = new Date();
+    el.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+  updateClock();
+  setInterval(updateClock, 1000 * 30);
+
+  document.getElementById('lastUpdated').textContent = new Date().toLocaleDateString();
+
+  // ---------- assignments tracker ----------
+  const STORAGE_KEY = 'portfolio_assignments_v1';
+  let assignments = [];
+  let currentFilter = 'all';
+
+  function loadAssignments() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      assignments = raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      assignments = [];
+    }
+  }
+
+  function saveAssignments() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(assignments));
+    } catch (e) {
+      console.error('Could not save assignments:', e);
+    }
+  }
+
+  function formatDue(dateStr) {
+    if (!dateStr) return null;
+    const due = new Date(dateStr + 'T00:00:00');
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const diffDays = Math.round((due - today) / (1000 * 60 * 60 * 24));
+    const label = due.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    let text = `due ${label}`;
+    if (diffDays < 0) text = `overdue · ${label}`;
+    else if (diffDays === 0) text = `due today`;
+    else if (diffDays === 1) text = `due tomorrow`;
+    return { text, overdue: diffDays < 0 };
+  }
+
+  function render() {
+    const list = document.getElementById('assignmentList');
+    let visible = assignments;
+    if (currentFilter === 'pending') visible = assignments.filter(a => !a.done);
+    if (currentFilter === 'done') visible = assignments.filter(a => a.done);
+
+    if (visible.length === 0) {
+      list.innerHTML = `<div class="assignment-empty">${
+        assignments.length === 0
+          ? 'nothing here yet — add your first assignment above'
+          : 'nothing in this filter'
+      }</div>`;
+      return;
+    }
+
+    // sort: pending first (by due date), then done
+    const sorted = [...visible].sort((a, b) => {
+      if (a.done !== b.done) return a.done ? 1 : -1;
+      if (!a.due) return 1;
+      if (!b.due) return -1;
+      return a.due.localeCompare(b.due);
+    });
+
+    list.innerHTML = sorted.map(a => {
+      const due = formatDue(a.due);
+      return `
+        <div class="assignment-item ${a.done ? 'done' : ''}" data-id="${a.id}">
+          <button class="assignment-check" aria-label="Mark complete">${a.done ? '✓' : ''}</button>
+          <div class="assignment-body">
+            <div class="assignment-text"></div>
+            ${due ? `<div class="assignment-due ${due.overdue && !a.done ? 'overdue' : ''}">${due.text}</div>` : ''}
+          </div>
+          <button class="assignment-delete" aria-label="Delete">×</button>
+        </div>
+      `;
+    }).join('');
+
+    // set text content safely (avoids HTML injection from user input)
+    sorted.forEach(a => {
+      const item = list.querySelector(`[data-id="${a.id}"] .assignment-text`);
+      if (item) item.textContent = a.text;
+    });
+  }
+
+  document.getElementById('assignmentForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    const textInput = document.getElementById('assignmentText');
+    const dateInput = document.getElementById('assignmentDate');
+    const text = textInput.value.trim();
+    if (!text) return;
+
+    assignments.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+      text: text,
+      due: dateInput.value || null,
+      done: false
+    });
+
+    saveAssignments();
+    textInput.value = '';
+    dateInput.value = '';
+    render();
+  });
+
+  document.getElementById('assignmentList').addEventListener('click', function (e) {
+    const item = e.target.closest('.assignment-item');
+    if (!item) return;
+    const id = item.dataset.id;
+
+    if (e.target.classList.contains('assignment-check')) {
+      const a = assignments.find(x => x.id === id);
+      if (a) a.done = !a.done;
+      saveAssignments();
+      render();
+    }
+
+    if (e.target.classList.contains('assignment-delete')) {
+      assignments = assignments.filter(x => x.id !== id);
+      saveAssignments();
+      render();
+    }
+  });
+
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      currentFilter = this.dataset.filter;
+      render();
+    });
+  });
+
+  loadAssignments();
+  render();
+</script>
+
+</body>
+</html>
